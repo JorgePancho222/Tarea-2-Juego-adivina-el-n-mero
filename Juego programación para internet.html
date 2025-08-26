@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Adivina el número</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f4;
+      text-align: center;
+      padding: 40px;
+    }
+    #contenedor {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+      display: inline-block;
+    }
+    input, button {
+      padding: 8px 12px;
+      margin: 10px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+    }
+    button {
+      background: #3498db;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #2980b9;
+    }
+    .mensaje {
+      font-size: 18px;
+      margin-top: 15px;
+    }
+  </style>
+</head>
+<body>
+  <div id="contenedor">
+    <h1>🎯 Adivina el número</h1>
+    <p>Estoy pensando en un número entre 1 y 100.<br> ¿Puedes adivinarlo en 10 intentos?</p>
+    
+    <input type="number" id="entrada" min="1" max="100" placeholder="Escribe un número">
+    <button onclick="adivinar()">Adivinar</button>
+    
+    <div class="mensaje" id="resultado"></div>
+    <p id="pistas"></p>
+    <p id="intentos"></p>
+    <button id="reiniciar" style="display:none;" onclick="reiniciar()">🔄 Jugar otra vez</button>
+  </div>
+
+  <script>
+    let numeroSecreto;
+    let intentos;
+    let historial;
+
+    function iniciarJuego() {
+      numeroSecreto = Math.floor(Math.random() * 100) + 1;
+      intentos = 10;
+      historial = [];
+      document.getElementById("resultado").textContent = "";
+      document.getElementById("pistas").textContent = "";
+      document.getElementById("intentos").textContent = "Intentos restantes: " + intentos;
+      document.getElementById("entrada").disabled = false;
+      document.getElementById("reiniciar").style.display = "none";
+    }
+
+    function adivinar() {
+      const entrada = document.getElementById("entrada");
+      const numero = Number(entrada.value);
+      entrada.value = "";
+
+      if (!numero || numero < 1 || numero > 100) {
+        document.getElementById("resultado").textContent = "⚠️ Ingresa un número válido entre 1 y 100.";
+        return;
+      }
+
+      intentos--;
+      historial.push(numero);
+      document.getElementById("intentos").textContent = "Intentos restantes: " + intentos;
+
+      if (numero === numeroSecreto) {
+        document.getElementById("resultado").textContent = "🎉 ¡Correcto! Adivinaste el número " + numeroSecreto + "!";
+        finalizar();
+      } else if (intentos === 0) {
+        document.getElementById("resultado").textContent = "💀 Se acabaron los intentos. El número era " + numeroSecreto + ".";
+        finalizar();
+      } else {
+        if (numero < numeroSecreto) {
+          document.getElementById("resultado").textContent = "🔼 Muy bajo. Intenta con un número más grande.";
+        } else {
+          document.getElementById("resultado").textContent = "🔽 Muy alto. Intenta con un número más pequeño.";
+        }
+      }
+
+      document.getElementById("pistas").textContent = "Números probados: " + historial.join(", ");
+    }
+
+    function finalizar() {
+      document.getElementById("entrada").disabled = true;
+      document.getElementById("reiniciar").style.display = "inline-block";
+    }
+
+    function reiniciar() {
+      iniciarJuego();
+    }
+
+    // Iniciar la primera partida
+    iniciarJuego();
+  </script>
+</body>
+</html>
